@@ -499,10 +499,10 @@ final class ProtectionTests: XCTestCase {
         XCTAssertEqual(quarantine.items(), [])
     }
 
-    /// A harmless program that only waits. macOS ends copies of its own programs, unless they are signed again.
+    /// A harmless program that only waits. It is built here, because a copy of the one in macOS crashes on some Macs.
     private func makeSleeper() throws -> Process {
-        try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: folder.path + "/sleeper")
-        run("codesign -f -s - sleeper")
+        try folder.write("sleeper.c", "#include <stdio.h>\n#include <unistd.h>\nint main(int count, char **words) { if (count < 2) puts(\"usage: sleep\"); sleep(60); return 0; }")
+        run("xcrun clang sleeper.c -o sleeper && codesign -f -s - sleeper && rm sleeper.c")
         let process = Process()
         (process.executableURL, process.arguments) = (URL(fileURLWithPath: folder.path + "/sleeper"), ["60"])
         return process

@@ -50,7 +50,7 @@ I designed and directed this app. AI coding tools, mainly [Claude Code](https://
 | **C** | The few things that need it, such as reading the temperature sensors |
 | **Bash and Python** | Building the app, trying the download, and comparing the scanner and the encryption with independent programs |
 
-It uses no outside packages, only what comes with macOS. The project has 254 automated tests, and every change is tried on macOS 15 and 26, on Apple silicon and Intel.
+It uses no outside packages, only what comes with macOS. The project has 255 automated tests, and every change is tried on macOS 15 and 26, on Apple silicon and Intel.
 
 ## Features
 
@@ -170,7 +170,7 @@ GitHub builds the download from this source code and then tries it on fresh Macs
 swift test --parallel
 ```
 
-The tests use made-up files in temporary folders and a pretend server inside this Mac. They change no settings. Stealth shows up in the top left corner for a moment. A few tests measure speed, so they can fail while the Mac is very busy. Four are skipped unless you ask for them, for example one that shows a small box on the screen for three seconds (`SHOW_A_BOX=1 swift test --filter testABox`).
+The tests use made-up files in temporary folders and a pretend server inside this Mac. They change no settings. Stealth shows up in the top left corner for a moment. A few tests measure speed, so they can fail while the Mac is very busy. `SLOW_MAC=1` gives the slowest one more time. Four are skipped unless you ask for them, for example one that shows a small box on the screen for three seconds (`SHOW_A_BOX=1 swift test --filter testABox`).
 
 Because the two big parts are written from scratch, each is also compared with an independent program. First the virus rules, against the official YARA engine, with about 2,900 harmless generated files:
 

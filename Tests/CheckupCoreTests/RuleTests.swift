@@ -181,6 +181,26 @@ final class RuleTests: XCTestCase {
         }
     }
 
+    /// Strings may have no name at all. Apple's list on macOS 15 has rules with several of them.
+    func testStringsWithoutNames() {
+        let strings = #"strings: $ = "one" $ = { 74 77 6f } $ = /thr[e]{2}/ $four = "four""#
+        let book = RuleBook("""
+        rule All { \(strings) condition: all of them }
+        rule Two { \(strings) condition: 2 of them }
+        rule Wildcard { \(strings) condition: all of ($*) }
+        rule Loop { \(strings) condition: for 3 of them : (# > 1) }
+        rule Single { strings: $ = "one" condition: any of them }
+        rule Named { \(strings) condition: $four }
+        """)
+        XCTAssertEqual(book.skipped, [])
+        XCTAssertEqual(book.matches(in: Data("one two three four".utf8)), ["All", "Two", "Wildcard", "Single", "Named"])
+        XCTAssertEqual(book.matches(in: Data("two three".utf8)), ["Two"])
+        XCTAssertEqual(book.matches(in: Data("one one one".utf8)), ["Single"])
+        XCTAssertEqual(book.matches(in: Data("one one two two three three".utf8)), ["Two", "Loop", "Single"])
+        XCTAssertEqual(book.matches(in: Data("four".utf8)), ["Named"])
+        XCTAssertEqual(RuleBook("rule Same { strings: $a = \"x1\" $a = \"x2\" condition: any of them }").skipped.count, 1)
+    }
+
     // MARK: Apple's list
 
     func testAppleRulesAreFullyUnderstood() throws {
@@ -332,10 +352,12 @@ final class RuleTests: XCTestCase {
 
     /// Nobody may be able to slow the sweep down with a file made for that purpose.
     func testScriptRulesStayFast() {
+        // GitHub's shared computers are several times slower than a normal Mac.
+        let limit: Double = ProcessInfo.processInfo.environment["SLOW_MAC"] == "1" ? 24 : 8
         for piece in ["curl a", "curl ", "rm -r ", "rm -r -f ", "base64 -d ", "| tr 'a ", "eval $(", "xattr -c -", "chmod +x /tmp/.", "character id (", "curl -o /tmp/a;", "sh -i", "curl -o /tmp/a chmod +x /tmp/a ", "=$(curl ", "[1,", "'", "\"\"", "\\", "\\x", "$", "${IFS}", "' + '", "curl x|", "| sudo ", "| A=b ", "x\n", "x|\n", "x\\\n", "¬\n", " \n ", "QUJD", "QUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJD\n"] {
             let text = Data(String(repeating: piece, count: 200_000 / piece.utf8.count).utf8), start = Date()
             _ = VirusRules.tricks.matches(in: Script.commands(in: text))
-            XCTAssertLessThan(Date().timeIntervalSince(start), 8, piece)
+            XCTAssertLessThan(Date().timeIntervalSince(start), limit, piece)
         }
     }
 

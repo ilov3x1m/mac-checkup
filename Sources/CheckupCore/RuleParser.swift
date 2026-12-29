@@ -196,7 +196,9 @@ struct RuleReader {
         if takeWord("strings") {
             try expect(":")
             while take("$") {
-                let id = rawWord()
+                var id = rawWord()
+                // Several strings may have no name. Each gets one with a space in it, which no rule can write.
+                if id.isEmpty { id = " \(patterns.count)" }
                 try expect("=")
                 patterns.append(Pattern(id: id, kind: try patternKind()))
             }

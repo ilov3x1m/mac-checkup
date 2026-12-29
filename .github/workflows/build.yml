@@ -27,7 +27,7 @@ jobs:
           - { os: macos-26, xcode: "26.6" }
           - { os: macos-15-intel, xcode: "26.3" }
     runs-on: ${{ matrix.os }}
-    env: { DEVELOPER_DIR: "/Applications/Xcode_${{ matrix.xcode }}.app" }
+    env: { DEVELOPER_DIR: "/Applications/Xcode_${{ matrix.xcode }}.app", SLOW_MAC: "1" }
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
