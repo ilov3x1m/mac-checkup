@@ -34,15 +34,11 @@ I wanted one app for the health and the safety of a laptop. The first half is a 
 
 I also wanted something I like to look at: beige, white and black, with a small mascot that always sits in the corner of my desktop.
 
-I had the first version working in December 2026.
+The first version was working in December 2026.
 
 ## How it was built
 
-I designed and directed this app. AI coding tools, mainly [Claude Code](https://claude.com/claude-code), wrote the code, and the commit history credits it. What I did:
-
-- **Decided what it should be.** One app with a systems check for the hardware, a virus sweep and a VPN.
-- **Directed the look.** Beige, white and black, with Stealth taking off at 45 degrees in the corner of the desktop. I kept his status to a very small sign in the trail.
-- **Used it on my own Mac and changed what was wrong.** It kept flagging my storage as a problem, although I keep my files on an external drive. So extra drives can now count as storage.
+[Claude Code](https://claude.com/claude-code), an AI coding tool, built this app completely: the code, the tests and this page. The idea was mine, and I told it what I wanted changed. I did not write any of the code.
 
 | Language | What it does here |
 |---|---|
