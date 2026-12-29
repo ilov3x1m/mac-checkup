@@ -34,8 +34,9 @@ jobs:
       - run: swift build --build-tests
       - run: swift test --skip-build --parallel --num-workers 2
 
+  # Builds for both kinds of chips. GitHub's Intel Macs are used because they have shorter queues.
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

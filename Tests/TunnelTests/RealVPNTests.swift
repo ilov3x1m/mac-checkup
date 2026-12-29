@@ -254,8 +254,15 @@ private final class WebAnswer {
         let data = Array(segment[head...]), window = Int(segment[14]) << 8 | Int(segment[15])
         func make(_ data: ArraySlice<UInt8>, _ flags: UInt8, at place: UInt32) -> [UInt8] {
             let options: [UInt8] = flags & 2 != 0 ? [2, 4] + PretendInternet.two(1380) : []
-            return Array(segment[2..<4]) + Array(segment[0..<2]) + PretendInternet.four(place) + PretendInternet.four(theirs)
-                + [UInt8((20 + options.count) / 4) << 4, flags, 0xff, 0xff, 0, 0, 0, 0] + options + data
+            let length = UInt8((20 + options.count) / 4) << 4
+            var answer: [UInt8] = Array(segment[2..<4])
+            answer += segment[0..<2]
+            answer += PretendInternet.four(place)
+            answer += PretendInternet.four(theirs)
+            answer += [length, flags, 0xff, 0xff, 0, 0, 0, 0]
+            answer += options
+            answer += data
+            return answer
         }
         if flags & 4 != 0 { return [] }
         if flags & 2 != 0 { theirs = number &+ 1; return [make([], 0x12, at: start)] }
