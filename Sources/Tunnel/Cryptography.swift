@@ -38,11 +38,11 @@ enum Blake2s {
             done = end
             mix(&state, block, counted: UInt64(done), isLast: done == input.count)
         } while done < input.count
-        return Array(state.flatMap { word in (0..<4).map { UInt8(truncatingIfNeeded: word >> (8 * UInt32($0))) } }.prefix(length))
+        return Array(bytes(state).prefix(length))
     }
 
     private static func mix(_ state: inout [UInt32], _ block: [UInt8], counted: UInt64, isLast: Bool) {
-        let words = (0..<16).map { number in (0..<4).reduce(UInt32(0)) { $0 | UInt32(block[number * 4 + $1]) << (8 * UInt32($1)) } }
+        let words = numbers(block)
         var v = state + start
         v[12] ^= UInt32(truncatingIfNeeded: counted)
         v[13] ^= UInt32(truncatingIfNeeded: counted >> 32)
@@ -118,7 +118,7 @@ enum Cipher {
     static func hChaCha20(key: [UInt8], _ random: [UInt8]) -> [UInt8] {
         precondition(key.count == 32 && random.count == 16)
         let input = Array("expand 32-byte k".utf8) + key + random
-        var v = (0..<16).map { number in (0..<4).reduce(UInt32(0)) { $0 | UInt32(input[number * 4 + $1]) << (8 * UInt32($1)) } }
+        var v = numbers(input)
         func turn(_ value: UInt32, _ bits: UInt32) -> UInt32 { value << bits | value >> (32 - bits) }
         func quarter(_ a: Int, _ b: Int, _ c: Int, _ d: Int) {
             v[a] = v[a] &+ v[b]; v[d] = turn(v[d] ^ v[a], 16)
@@ -130,7 +130,7 @@ enum Cipher {
             quarter(0, 4, 8, 12); quarter(1, 5, 9, 13); quarter(2, 6, 10, 14); quarter(3, 7, 11, 15)
             quarter(0, 5, 10, 15); quarter(1, 6, 11, 12); quarter(2, 7, 8, 13); quarter(3, 4, 9, 14)
         }
-        return (v[0..<4] + v[12..<16]).flatMap { word in (0..<4).map { UInt8(truncatingIfNeeded: word >> (8 * UInt32($0))) } }
+        return bytes(Array(v[0..<4])) + bytes(Array(v[12..<16]))
     }
 }
 
@@ -167,4 +167,29 @@ public struct Key: Equatable, Hashable, Sendable {
         guard secret.contains(where: { $0 != 0 }) else { throw Cipher.Broken() }     // a trick key that always gives the same secret
         return secret
     }
+}
+
+// Both ciphers read four bytes as one number, the smallest byte first. Written out step by step,
+// because older versions of Swift need too long for a shorter form.
+
+private func numbers(_ bytes: [UInt8]) -> [UInt32] {
+    var result: [UInt32] = []
+    result.reserveCapacity(bytes.count / 4)
+    for place in stride(from: 0, to: bytes.count - 3, by: 4) {
+        var number = UInt32(bytes[place])
+        number |= UInt32(bytes[place + 1]) << 8
+        number |= UInt32(bytes[place + 2]) << 16
+        number |= UInt32(bytes[place + 3]) << 24
+        result.append(number)
+    }
+    return result
+}
+
+private func bytes(_ numbers: [UInt32]) -> [UInt8] {
+    var result: [UInt8] = []
+    result.reserveCapacity(numbers.count * 4)
+    for number in numbers {
+        for shift: UInt32 in [0, 8, 16, 24] { result.append(UInt8(truncatingIfNeeded: number >> shift)) }
+    }
+    return result
 }

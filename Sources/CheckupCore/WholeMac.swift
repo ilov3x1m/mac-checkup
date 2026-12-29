@@ -32,9 +32,11 @@ public enum WholeMac {
             ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted().map { folder + "/" + $0 }
         }
         let personal = parts(home).flatMap { $0 == home + "/Library" ? parts($0) : [$0] }.flatMap { $0 == home + "/Library/Application Support" ? parts($0) : [$0] }
-        let shared = parts("/Applications") + parts("/Library").filter { !["/Library/Apple", "/Library/Developer", "/Library/Updates", "/Library/Caches"].contains($0) }
-            + ["/Library/Developer/PrivateFrameworks", "/usr/local", "/opt", "/Users/Shared", "/private/tmp", "/private/var/tmp"].filter { FileManager.default.fileExists(atPath: $0) }
-        let all = shared + personal
+        let apple = ["/Library/Apple", "/Library/Developer", "/Library/Updates", "/Library/Caches"]
+        let library = parts("/Library").filter { !apple.contains($0) }
+        let others = ["/Library/Developer/PrivateFrameworks", "/usr/local", "/opt", "/Users/Shared", "/private/tmp", "/private/var/tmp"]
+            .filter { FileManager.default.fileExists(atPath: $0) }
+        let all: [String] = parts("/Applications") + library + others + personal
         return Areas(folders: all.filter { folder in !leftOut.contains(folder) && !pointless.contains { folder.hasSuffix($0) } }, leftOut: leftOut.filter { FileManager.default.fileExists(atPath: $0) })
     }
 }

@@ -4,7 +4,7 @@
 
 Is your Mac **healthy**, and is it **safe**? One free app that checks both.
 
-It looks at heat, battery, storage and signs of failing hardware, checks the security settings of macOS, and has its own virus scanner and its own VPN, both written from scratch. Every answer is one plain sentence, and nothing about your files leaves your Mac.
+It looks at heat, battery, storage and signs of failing hardware, checks the security settings of macOS, and has its own virus scanner and its own VPN, both written from scratch. Every answer is one plain sentence, and your files stay on your Mac.
 
 ## Get the app
 
@@ -140,7 +140,7 @@ While the VPN is on, the app tests it once a minute: it looks up apple.com and t
 
 ## Run it from the source code
 
-For developers. You need a Mac with macOS 14 or newer and Xcode.
+For developers. You need a Mac with Xcode 26 or newer.
 
 ```bash
 git clone https://github.com/ilov3x1m/mac-checkup.git

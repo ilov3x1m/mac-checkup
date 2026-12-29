@@ -83,7 +83,8 @@ final class ProtectionTests: XCTestCase {
         let start = Date()
         for _ in 0..<20_000 {
             var text: [UInt8] = []
-            Data([1, .random(in: 0...255), 0xb0 | .random(in: 0...15)] + (0..<60).map { _ in UInt8.random(in: 0...255) }).withUnsafeBytes { Macro.unpack($0, to: &text) }
+            let header: [UInt8] = [1, UInt8.random(in: 0...255), 0xb0 | UInt8.random(in: 0...15)]
+            Data(header + (0..<60).map { _ in UInt8.random(in: 0...255) }).withUnsafeBytes { Macro.unpack($0, to: &text) }
         }
         let marker = document("").dropFirst(608)
         _ = Macro.text(in: (0..<20_000).reduce(into: Data()) { data, _ in data += marker })
