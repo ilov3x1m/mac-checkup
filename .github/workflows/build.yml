@@ -1,0 +1,75 @@
+# Builds and tests the app, for free, on GitHub's own computers.
+#   every push:       all tests, the download, and a new user's first visit to it on fresh Macs
+#   a tag like v2.0:  the same, and if everything passed the download is published as a release
+name: Build and test
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build --build-tests
+      - run: swift test --skip-build --parallel --num-workers 2
+
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: The version of the app has to be the one of the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: grep -q "^version=\"${GITHUB_REF_NAME#v}\"" scripts/build_app.sh
+      - run: scripts/build_app.sh --share
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: build/Mac-Checkup.zip, if-no-files-found: error, compression-level: 0 }
+
+  # The download is tried on fresh computers that have never seen the project.
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: mac, path: download }
+      - run: scripts/try_download.sh download/Mac-Checkup.zip pictures
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "pictures-${{ matrix.os }}", path: pictures }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [tests, try]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: mac, path: download }
+      - run: |
+          cd download && sha256sum Mac-Checkup.zip | tee checksums.txt && cd ..
+          gh release create "$GITHUB_REF_NAME" download/* --title "Mac Checkup ${GITHUB_REF_NAME#v}" --notes-file scripts/release_notes.md
+        env: { GH_TOKEN: "${{ github.token }}" }
