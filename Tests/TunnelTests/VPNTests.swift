@@ -138,7 +138,7 @@ final class VPNTests: XCTestCase {
     func testUnknownNameIsExplained() {
         let (vpn, log, _) = make(nil, host: "does-not-exist.invalid", .works)
         vpn.start()
-        vpn.waitUntilOff(seconds: 20)
+        vpn.waitUntilOff(seconds: 45)       // macOS itself may look for a name for 30 seconds
         guard case .failed(let why) = log.all.last else { return XCTFail("\(log.all)") }
         XCTAssertTrue(why.contains("does-not-exist.invalid") && why.contains("not found"), why)
     }
