@@ -132,9 +132,9 @@ final class BoringTunTests: XCTestCase {
             while total > 0xffff { total = total & 0xffff + total >> 16 }
             return pair(~total & 0xffff)
         }
-        var datagram = pair(Int(source)) + pair(Int(port)) + pair(length) + [0, 0] + content
-        datagram.replaceSubrange(6..<8, with: sum(mine + theirs + [0, 17] + pair(length) + datagram))
-        var header = [0x45, 0] + pair(20 + length) + [0, 0, 0, 0, 64, 17, 0, 0] + mine + theirs
+        var datagram = join([pair(Int(source)), pair(Int(port)), pair(length), [0, 0], content])
+        datagram.replaceSubrange(6..<8, with: sum(join([mine, theirs, [0, 17], pair(length), datagram])))
+        var header = join([[0x45, 0], pair(20 + length), [0, 0, 0, 0, 64, 17, 0, 0], mine, theirs])
         header.replaceSubrange(10..<12, with: sum(header))
         return Data(header + datagram)
     }

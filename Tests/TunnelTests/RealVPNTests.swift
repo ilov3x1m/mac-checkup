@@ -200,7 +200,7 @@ final class PretendInternet {
                 return [reply(Self.withSum([0, 0, 0, 0] + content[4...], at: 2, start: []), 1)]
             case 17 where content[2] == 0 && content[3] == 53:
                 guard to == Data(dns.bytes), let answer = Self.lookUp(Array(content[8...])) else { return [] }
-                return [reply([content[2], content[3], content[0], content[1]] + Self.two(answer.count + 8) + [0, 0] + answer, 17)]
+                return [reply(join([[content[2], content[3], content[0], content[1]], Self.two(answer.count + 8), [0, 0], answer]), 17)]
             case 6:
                 let name = from + content[0..<2] + to + content[2..<4]
                 let web = connections[name] ?? WebAnswer()
@@ -230,7 +230,7 @@ final class PretendInternet {
     }
 
     static func packet(_ content: [UInt8], kind: UInt8, from: Data, to: Data) -> Data {
-        let head = [0x45, 0] + two(20 + content.count) + [0, 0, 0x40, 0, 77, kind, 0, 0] + Array(from) + Array(to)
+        let head = join([[0x45, 0], two(20 + content.count), [0, 0, 0x40, 0, 77, kind, 0, 0], Array(from), Array(to)])
         return Data(withSum(head, at: 10, start: []) + content)
     }
 

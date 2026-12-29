@@ -7,7 +7,7 @@ final class SettingsTests: XCTestCase {
     private func file(_ changes: [String: String] = [:], extra: String = "", peer: String = "") -> String {
         let usual = ["PrivateKey": own.text, "Address": "10.2.0.2/32", "DNS": "10.2.0.1", "PublicKey": server.text, "AllowedIPs": "0.0.0.0/0, ::/0", "Endpoint": "203.0.113.9:51820"]
         func line(_ name: String) -> String { let value = changes[name] ?? usual[name]!; return value == "-" ? "" : "\(name) = \(value)\n" }
-        return "[Interface]\n# A comment\n" + line("PrivateKey") + line("Address") + line("DNS") + extra + "\n\n[Peer]\n" + line("PublicKey") + line("AllowedIPs") + line("Endpoint") + peer
+        return ["[Interface]\n# A comment\n", line("PrivateKey"), line("Address"), line("DNS"), extra, "\n\n[Peer]\n", line("PublicKey"), line("AllowedIPs"), line("Endpoint"), peer].joined()
     }
 
     func testOrdinaryFile() throws {

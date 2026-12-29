@@ -76,7 +76,12 @@ public struct AddressRange: Equatable, Hashable, Sendable, CustomStringConvertib
 
     public func contains(_ other: Address) -> Bool {
         guard other.bytes.count == address.bytes.count else { return false }
-        return (0..<length).allSatisfy { bit in (address.bytes[bit / 8] ^ other.bytes[bit / 8]) & (0x80 >> UInt8(bit % 8)) == 0 }
+        for bit in 0..<length {
+            let difference: UInt8 = address.bytes[bit / 8] ^ other.bytes[bit / 8]
+            let mask: UInt8 = 0x80 >> UInt8(bit % 8)
+            if difference & mask != 0 { return false }
+        }
+        return true
     }
 }
 

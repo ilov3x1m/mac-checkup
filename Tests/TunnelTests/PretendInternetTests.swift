@@ -32,7 +32,7 @@ final class PretendInternetTests: XCTestCase {
         XCTAssertEqual(Array(pong[24...]), [1, 2, 0, 1, 42])
 
         let question: [UInt8] = [7, 7, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 97, 2, 98, 99, 0, 0, 1, 0, 1]
-        send([0xc0, 0, 0, 53] + PretendInternet.two(question.count + 8) + [0, 0] + question, kind: 17, to: dns)
+        send(join([[0xc0, 0, 0, 53], PretendInternet.two(question.count + 8), [0, 0], question]), kind: 17, to: dns)
         let answer = try XCTUnwrap(mac.next())
         XCTAssertTrue(isSumRight(answer))
         XCTAssertEqual(Array(answer.suffix(4)), [93, 184, 215, 14])
@@ -40,7 +40,7 @@ final class PretendInternetTests: XCTestCase {
         // A web page: hello, question, answer, goodbye
         let site = Address("93.184.215.14")!
         func segment(_ number: UInt32, _ got: UInt32, _ flags: UInt8, _ data: String = "") {
-            send([0xc0, 1, 0, 80] + PretendInternet.four(number) + PretendInternet.four(got) + [0x50, flags, 0xff, 0xff, 0, 0, 0, 0] + Array(data.utf8), kind: 6, to: site)
+            send(join([[0xc0, 1, 0, 80], PretendInternet.four(number), PretendInternet.four(got), [0x50, flags, 0xff, 0xff, 0, 0, 0, 0], Array(data.utf8)]), kind: 6, to: site)
         }
         segment(500, 0, 2)
         let hello = try XCTUnwrap(mac.next())
@@ -67,3 +67,6 @@ final class PretendInternetTests: XCTestCase {
         XCTAssertNil(mac.next(within: 0.3))
     }
 }
+
+/// Puts lists of bytes one behind the other. Older versions of Swift need too long for many "+" in one line.
+func join(_ parts: [[UInt8]]) -> [UInt8] { Array(parts.joined()) }

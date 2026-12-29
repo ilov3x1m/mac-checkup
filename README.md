@@ -38,7 +38,11 @@ I had the first version working in December 2026.
 
 ## How it was built
 
-The idea, the look and the decisions about what the app should do are mine. I built it with AI coding tools, mainly [Claude Code](https://claude.com/claude-code), which wrote the code. The commit history credits it.
+I designed and directed this app. AI coding tools, mainly [Claude Code](https://claude.com/claude-code), wrote the code, and the commit history credits it. What I did:
+
+- **Decided what it should be.** One app with a systems check for the hardware, a virus sweep and a VPN.
+- **Directed the look.** Beige, white and black, with Stealth taking off at 45 degrees in the corner of the desktop. I kept his status to a very small sign in the trail.
+- **Used it on my own Mac and changed what was wrong.** It kept flagging my storage as a problem, although I keep my files on an external drive. So extra drives can now count as storage.
 
 | Language | What it does here |
 |---|---|

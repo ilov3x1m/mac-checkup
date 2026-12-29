@@ -166,6 +166,7 @@ struct Handshake {
         let whole = date.timeIntervalSince1970.rounded(.down)
         let seconds = UInt64(0x4000_0000_0000_000a) &+ UInt64(max(0, whole))
         let nanoseconds = UInt32((date.timeIntervalSince1970 - whole) * 1e9) & ~0xff_ffff
-        return (0..<8).map { UInt8(truncatingIfNeeded: seconds >> (56 - 8 * UInt64($0))) } + (0..<4).map { UInt8(truncatingIfNeeded: nanoseconds >> (24 - 8 * UInt32($0))) }
+        // Both numbers with the largest byte first
+        return withUnsafeBytes(of: seconds.bigEndian) { Array($0) } + withUnsafeBytes(of: nanoseconds.bigEndian) { Array($0) }
     }
 }
